@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Editable A4 Letter Document Typography & Clean Print Output */
+.letter-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  background: #ffffff;
+  color: #111827;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  overflow-x: hidden;
+}
+
+.letter-prose {
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.46;
+  color: #111827;
+}
+
+.letter-prose.is-serif {
+  font-family: 'Times New Roman', Times, Georgia, serif;
+  font-size: 11pt;
+  line-height: 1.44;
+}
+
+.letter-prose [contenteditable="true"]:focus {
+  outline: 1.5px dashed #2563eb;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-container {
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    background: #ffffff !important;
+  }
+
+  .print-container.has-print-target .letter-sheet-wrapper:not(.print-only-target) {
+    display: none !important;
+  }
+
+  .letter-sheet-wrapper {
+    width: 210mm !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .letter-sheet-wrapper:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .letter-scale-box {
+    width: 210mm !important;
+    height: auto !important;
+    margin: 0 !important;
+  }
+
+  .letter-sheet {
+    width: 210mm !important;
+    min-height: 296mm !important;
+    transform: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+  }
+}
