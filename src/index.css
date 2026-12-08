@@ -13,10 +13,9 @@
 
 /* Editable A4 Letter Document Typography & Clean Print Output */
 .letter-sheet {
-  --letter-font-size: 12pt;
-  --letter-serif-size: 12.5pt;
-  --letter-line-height: 1.58;
-  --letter-para-gap: 4.2mm;
+  --letter-font-size: 13.5pt;
+  --letter-line-height: 1.45;
+  --letter-para-gap: 4.5mm;
   width: 210mm;
   min-height: 297mm;
   background: #ffffff;
@@ -36,8 +35,8 @@
 }
 
 .letter-prose.is-serif {
-  font-family: 'Times New Roman', Times, Georgia, serif;
-  font-size: var(--letter-serif-size);
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  font-size: var(--letter-font-size);
   line-height: var(--letter-line-height);
   color: #000000;
 }

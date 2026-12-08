@@ -10,7 +10,7 @@ import {
   Shuffle,
   X,
 } from 'lucide-react';
-import { CSSProperties, PointerEvent, useEffect, useRef, useState } from 'react';
+import { CSSProperties, PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CATEGORY_META } from '../data';
 import {
   LetterTemplate,
@@ -60,6 +60,7 @@ export function LetterCard({
   const [hasManualEdits, setHasManualEdits] = useState(false);
   const [localVersion, setLocalVersion] = useState(0);
   const [sigSelected, setSigSelected] = useState(false);
+  const [autoStepDown, setAutoStepDown] = useState(0);
   const [measuredSize, setMeasuredSize] = useState({ width: 794, height: 1123 });
 
   const sheetRef = useRef<HTMLElement>(null);
@@ -90,6 +91,19 @@ export function LetterCard({
     setHasManualEdits(false);
     setLocalVersion((v) => v + 1);
   }, [template.id, resetSignal]);
+
+  useEffect(() => {
+    setAutoStepDown(0);
+  }, [template.id, fontSizePt, fitMode, form.fullName, form.course, form.institutionAddress, resetSignal]);
+
+  useLayoutEffect(() => {
+    const el = sheetRef.current;
+    if (!el) return;
+    // 297mm = 1122.5px at 96dpi; step down cleanly if a tall letter would spill past 1 A4 sheet
+    if (el.scrollHeight > 1127 && autoStepDown < 3) {
+      setAutoStepDown((s) => Math.min(3, Number((s + 0.5).toFixed(1))));
+    }
+  }, [template.id, fontSizePt, fitMode, autoStepDown, localVersion, form]);
 
   useEffect(() => {
     const el = sheetRef.current;
@@ -510,8 +524,17 @@ export function LetterCard({
   );
 
   const scaleFactor = zoom / 100;
-  const lineHeight = fitMode === 'compact' ? 1.44 : fitMode === 'spacious' ? 1.72 : 1.58;
-  const paraGap = fitMode === 'compact' ? '3.1mm' : fitMode === 'spacious' ? '5.8mm' : '4.2mm';
+  const effectiveFontPt = Math.max(10, Number((fontSizePt - autoStepDown).toFixed(1)));
+  const baseLineHeight = fitMode === 'compact' ? 1.34 : fitMode === 'spacious' ? 1.58 : 1.45;
+  const lineHeight = autoStepDown > 0 ? Math.max(1.32, Number((baseLineHeight - autoStepDown * 0.04).toFixed(2))) : baseLineHeight;
+  const paraGap =
+    autoStepDown > 1
+      ? '3.2mm'
+      : fitMode === 'compact'
+        ? '3.2mm'
+        : fitMode === 'spacious'
+          ? '6mm'
+          : '4.5mm';
 
   return (
     <div
@@ -661,8 +684,7 @@ export function LetterCard({
           style={
             {
               transform: scaleFactor === 1 ? undefined : `scale(${scaleFactor})`,
-              '--letter-font-size': `${fontSizePt}pt`,
-              '--letter-serif-size': `${fontSizePt + 0.5}pt`,
+              '--letter-font-size': `${effectiveFontPt}pt`,
               '--letter-line-height': String(lineHeight),
               '--letter-para-gap': paraGap,
             } as CSSProperties
@@ -718,7 +740,7 @@ export function LetterCard({
                     >
                       <div className={titleClasses}>{resolvedTitle}</div>
                       {resolvedParagraphs.map((para, idx) => (
-                        <p key={idx} className="letter-para text-justify whitespace-pre-line">
+                        <p key={idx} className="letter-para text-left whitespace-pre-line">
                           {para}
                         </p>
                       ))}
@@ -755,7 +777,7 @@ export function LetterCard({
                     )}
                     <div className={titleClasses}>{resolvedTitle}</div>
                     {resolvedParagraphs.map((para, idx) => (
-                      <p key={idx} className="letter-para text-justify whitespace-pre-line">
+                      <p key={idx} className="letter-para text-left whitespace-pre-line">
                         {para}
                       </p>
                     ))}
@@ -799,7 +821,7 @@ export function LetterCard({
                 <div className={titleClasses}>{resolvedTitle}</div>
 
                 {resolvedParagraphs.map((para, idx) => (
-                  <p key={idx} className="letter-para text-justify whitespace-pre-line">
+                  <p key={idx} className="letter-para text-left whitespace-pre-line">
                     {para}
                   </p>
                 ))}
