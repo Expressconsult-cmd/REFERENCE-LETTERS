@@ -10,7 +10,7 @@ import {
   Shuffle,
   X,
 } from 'lucide-react';
-import { CSSProperties, PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { CSSProperties, PointerEvent, useEffect, useRef, useState } from 'react';
 import { CATEGORY_META } from '../data';
 import {
   LetterTemplate,
@@ -60,7 +60,6 @@ export function LetterCard({
   const [hasManualEdits, setHasManualEdits] = useState(false);
   const [localVersion, setLocalVersion] = useState(0);
   const [sigSelected, setSigSelected] = useState(false);
-  const [autoStepDown, setAutoStepDown] = useState(0);
   const [measuredSize, setMeasuredSize] = useState({ width: 794, height: 1123 });
 
   const sheetRef = useRef<HTMLElement>(null);
@@ -91,19 +90,6 @@ export function LetterCard({
     setHasManualEdits(false);
     setLocalVersion((v) => v + 1);
   }, [template.id, resetSignal]);
-
-  useEffect(() => {
-    setAutoStepDown(0);
-  }, [template.id, fontSizePt, fitMode, form.fullName, form.course, form.institutionAddress, resetSignal]);
-
-  useLayoutEffect(() => {
-    const el = sheetRef.current;
-    if (!el) return;
-    // 297mm = 1122.5px at 96dpi; step down cleanly if a tall letter would spill past 1 A4 sheet
-    if (el.scrollHeight > 1127 && autoStepDown < 3) {
-      setAutoStepDown((s) => Math.min(3, Number((s + 0.5).toFixed(1))));
-    }
-  }, [template.id, fontSizePt, fitMode, autoStepDown, localVersion, form]);
 
   useEffect(() => {
     const el = sheetRef.current;
@@ -204,6 +190,11 @@ export function LetterCard({
     interactionRef.current = null;
   };
 
+  const refTextStyle: CSSProperties = {
+    fontFamily: "Arial, 'Helvetica Neue', Helvetica, sans-serif",
+    color: '#000000',
+  };
+
   const renderRefBar = () => {
     if (template.dateMode !== 'refbar' || !template.refBar) return null;
     const rb = template.refBar;
@@ -214,7 +205,8 @@ export function LetterCard({
           contentEditable
           suppressContentEditableWarning
           onInput={() => setHasManualEdits(true)}
-          className="letter-ref-black mx-[10mm] my-2 border-y-2 border-red-800 py-1 px-2 flex items-center justify-between text-[10.5pt] font-medium text-black"
+          style={refTextStyle}
+          className="letter-ref-black mx-[10mm] my-1.5 border-y-2 border-red-800 py-1 px-2 flex items-center justify-between text-[12pt] font-medium text-black"
         >
           <span>Our ref: {ourRefValue}</span>
           <span>Your ref: {rb.yourRefDefault || ''}</span>
@@ -229,11 +221,11 @@ export function LetterCard({
           contentEditable
           suppressContentEditableWarning
           onInput={() => setHasManualEdits(true)}
-          className="mx-[15mm] mt-1.5 mb-3 grid grid-cols-2 gap-6 text-[9.5pt] leading-[1.4] font-semibold text-green-700"
+          className="mx-[15mm] mt-1 mb-2 grid grid-cols-2 gap-6 text-[10.5pt] leading-[1.35] font-semibold text-green-700"
         >
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             {rb.leftNote && <div className="whitespace-pre-line">{rb.leftNote}</div>}
-            <div className="pt-1">
+            <div className="pt-0.5">
               Our Ref No.{' '}
               <span className="letter-ref-black inline-block min-w-[95px] border-b border-green-700 text-black font-normal">
                 {ourRefValue}
@@ -246,7 +238,7 @@ export function LetterCard({
               </span>
             </div>
           </div>
-          <div className="space-y-1.5 pl-4">
+          <div className="space-y-1 pl-4">
             {rb.rightAddress && <div className="whitespace-pre-line">{rb.rightAddress}</div>}
             <div>
               Date:{' '}
@@ -265,15 +257,16 @@ export function LetterCard({
           contentEditable
           suppressContentEditableWarning
           onInput={() => setHasManualEdits(true)}
-          className="letter-ref-black mx-[15mm] mt-1.5 mb-3 flex justify-between items-start text-[11pt] leading-[1.45] text-black"
+          style={refTextStyle}
+          className="letter-ref-black mx-[15mm] mt-1 mb-2 flex justify-between items-start text-[12.5pt] leading-[1.4] text-black"
         >
-          <div className="space-y-2 pt-1">
+          <div className="space-y-1.5 pt-1">
             <div>Our Ref: {ourRefValue || '..............................'}</div>
             <div>Your Ref: {rb.yourRefDefault || '..............................'}</div>
           </div>
-          <div className="text-left space-y-2">
+          <div className="text-left space-y-1.5">
             {rb.rightAddress && <div className="whitespace-pre-line">{rb.rightAddress}</div>}
-            <div className="font-medium pt-1">{formattedDate}</div>
+            <div className="font-medium pt-0.5">{formattedDate}</div>
           </div>
         </div>
       );
@@ -285,7 +278,8 @@ export function LetterCard({
           contentEditable
           suppressContentEditableWarning
           onInput={() => setHasManualEdits(true)}
-          className="letter-ref-black mx-[15mm] mt-1.5 mb-3 flex justify-between items-end text-[10.5pt] leading-[1.4] text-black"
+          style={refTextStyle}
+          className="letter-ref-black mx-[15mm] mt-1 mb-2 flex justify-between items-end text-[12.5pt] leading-[1.35] text-black"
         >
           <div className="whitespace-pre-line font-semibold">{rb.leftNote}</div>
           <div className="font-semibold">Date: {formattedDate}</div>
@@ -299,9 +293,10 @@ export function LetterCard({
           contentEditable
           suppressContentEditableWarning
           onInput={() => setHasManualEdits(true)}
-          className="letter-ref-black mx-[15mm] mt-1.5 mb-3"
+          style={refTextStyle}
+          className="letter-ref-black mx-[15mm] mt-1 mb-2 text-black"
         >
-          <div className="flex justify-between items-start text-[9.5pt] leading-[1.4] text-black pb-2">
+          <div className="flex justify-between items-start text-[10.5pt] leading-[1.35] text-black pb-1.5">
             <div className="whitespace-pre-line">{rb.leftNote}</div>
             <div className="text-left space-y-1">
               <div className="whitespace-pre-line">{rb.rightAddress}</div>
@@ -318,7 +313,8 @@ export function LetterCard({
         contentEditable
         suppressContentEditableWarning
         onInput={() => setHasManualEdits(true)}
-        className="letter-ref-black mx-[15mm] mt-1.5 mb-3 flex flex-wrap items-center justify-between gap-2 text-[10.5pt] text-black"
+        style={refTextStyle}
+        className="letter-ref-black mx-[15mm] mt-1 mb-2 flex flex-wrap items-center justify-between gap-2 text-[12.5pt] text-black"
       >
         <span>Our Ref: {ourRefValue || '......................'}</span>
         <span>Your Ref: {rb.yourRefDefault || '......................'}</span>
@@ -368,47 +364,47 @@ export function LetterCard({
 
   const headerWrapClass =
     template.frameStyle === 'left-blue-stripe'
-      ? 'pl-[15.8mm] pr-0 pt-[4mm]'
+      ? 'pl-[15.8mm] pr-0 pt-[3mm]'
       : template.frameStyle === 'left-tricolor-stripe'
-        ? 'pl-[24mm] pr-0 pt-[4mm]'
+        ? 'pl-[24mm] pr-0 pt-[3mm]'
         : template.frameStyle === 'gray-box-full'
-          ? 'px-[10.6mm] pt-[10.5mm]'
+          ? 'px-[10.6mm] pt-[10mm]'
           : template.frameStyle === 'crimson-inner-box'
-            ? 'px-[7mm] pt-[5mm]'
+            ? 'px-[7mm] pt-[4mm]'
             : template.id === 'mosque-raqban'
-              ? 'px-[9.9mm] pt-[5mm]'
-              : 'px-0 pt-[4mm]';
+              ? 'px-[9.9mm] pt-[4mm]'
+              : 'px-0 pt-[3mm]';
 
   const bodyPadClass =
     template.frameStyle === 'red-box'
-      ? 'px-[7.5mm] py-[5mm]'
+      ? 'px-[7.5mm] py-[3.5mm]'
       : template.frameStyle === 'crimson-inner-box'
-        ? 'px-[7.5mm] py-[5mm]'
+        ? 'px-[7.5mm] py-[3.5mm]'
         : template.frameStyle === 'gray-box-body'
-          ? 'px-[7.5mm] py-[5mm]'
+          ? 'px-[7.5mm] py-[3.5mm]'
           : template.frameStyle === 'teal-rounded-box'
-            ? 'px-[7.5mm] py-[5mm]'
+            ? 'px-[7.5mm] py-[3.5mm]'
             : template.frameStyle === 'left-blue-stripe'
-              ? 'pl-[21mm] pr-[15mm] py-[3mm]'
+              ? 'pl-[21mm] pr-[15mm] py-[2mm]'
               : template.frameStyle === 'left-tricolor-stripe'
-                ? 'pl-[25mm] pr-[15mm] py-[3mm]'
+                ? 'pl-[25mm] pr-[15mm] py-[2mm]'
                 : template.frameStyle === 'gray-box-full'
-                  ? 'px-[17mm] py-[3mm]'
-                  : 'px-[15mm] py-[3mm]';
+                  ? 'px-[17mm] py-[2mm]'
+                  : 'px-[15mm] py-[2mm]';
 
   const sigWrapClass =
     template.frameStyle === 'red-box' ||
     template.frameStyle === 'crimson-inner-box' ||
     template.frameStyle === 'gray-box-body' ||
     template.frameStyle === 'teal-rounded-box'
-      ? 'px-0 pt-1'
+      ? 'px-0 pt-0.5'
       : template.frameStyle === 'left-blue-stripe'
-        ? 'pl-[15.8mm] pr-0 pt-1'
+        ? 'pl-[15.8mm] pr-0 pt-0.5'
         : template.frameStyle === 'left-tricolor-stripe'
-          ? 'pl-[24mm] pr-0 pt-1'
+          ? 'pl-[24mm] pr-0 pt-0.5'
           : template.frameStyle === 'gray-box-full'
-            ? 'px-[10.6mm] pt-1'
-            : 'px-0 pt-1';
+            ? 'px-[10.6mm] pt-0.5'
+            : 'px-0 pt-0.5';
 
   const boxContainerClass =
     template.id === 'mosque-raqban'
@@ -431,7 +427,7 @@ export function LetterCard({
     <div
       ref={sigZoneRef}
       onClick={() => setSigSelected(false)}
-      className={`relative z-10 ${sigWrapClass}`}
+      className={`letter-sig-zone relative z-10 ${sigWrapClass}`}
     >
       <img
         src={`${imgBase}/sig.png`}
@@ -524,17 +520,17 @@ export function LetterCard({
   );
 
   const scaleFactor = zoom / 100;
-  const effectiveFontPt = Math.max(10, Number((fontSizePt - autoStepDown).toFixed(1)));
-  const baseLineHeight = fitMode === 'compact' ? 1.34 : fitMode === 'spacious' ? 1.58 : 1.45;
-  const lineHeight = autoStepDown > 0 ? Math.max(1.32, Number((baseLineHeight - autoStepDown * 0.04).toFixed(2))) : baseLineHeight;
+  const effectiveFontPt = fontSizePt;
+  const lineHeight = fitMode === 'compact' ? 1.28 : fitMode === 'spacious' ? 1.5 : 1.38;
   const paraGap =
-    autoStepDown > 1
-      ? '3.2mm'
-      : fitMode === 'compact'
-        ? '3.2mm'
-        : fitMode === 'spacious'
-          ? '6mm'
-          : '4.5mm';
+    fitMode === 'compact' ? '2.5mm' : fitMode === 'spacious' ? '4.8mm' : '3.4mm';
+  const hasFullFrame = Boolean(template.hasFooterImg || template.frameStyle);
+  const proseInlineStyle: CSSProperties = {
+    fontFamily: "Arial, 'Helvetica Neue', Helvetica, sans-serif",
+    fontSize: `${effectiveFontPt}pt`,
+    lineHeight,
+    color: '#000000',
+  };
 
   return (
     <div
@@ -680,13 +676,14 @@ export function LetterCard({
         <article
           ref={sheetRef}
           onClick={() => setSigSelected(false)}
-          className="letter-sheet origin-top-left"
+          className={`letter-sheet origin-top-left ${hasFullFrame ? 'has-full-frame' : ''}`}
           style={
             {
               transform: scaleFactor === 1 ? undefined : `scale(${scaleFactor})`,
               '--letter-font-size': `${effectiveFontPt}pt`,
               '--letter-line-height': String(lineHeight),
               '--letter-para-gap': paraGap,
+              color: '#000000',
             } as CSSProperties
           }
         >
@@ -718,7 +715,8 @@ export function LetterCard({
                     contentEditable
                     suppressContentEditableWarning
                     onInput={() => setHasManualEdits(true)}
-                    className={`letter-prose px-[15mm] pt-2 pb-1 ${
+                    style={proseInlineStyle}
+                    className={`letter-prose px-[15mm] pt-1.5 pb-1 ${
                       template.fontFamily === 'serif' ? 'is-serif' : ''
                     }`}
                   >
@@ -734,6 +732,7 @@ export function LetterCard({
                       contentEditable
                       suppressContentEditableWarning
                       onInput={() => setHasManualEdits(true)}
+                      style={proseInlineStyle}
                       className={`letter-prose relative z-10 ${bodyPadClass} ${
                         template.fontFamily === 'serif' ? 'is-serif' : ''
                       }`}
@@ -761,6 +760,7 @@ export function LetterCard({
                     contentEditable
                     suppressContentEditableWarning
                     onInput={() => setHasManualEdits(true)}
+                    style={proseInlineStyle}
                     className={`letter-prose relative z-10 ${bodyPadClass} ${
                       template.fontFamily === 'serif' ? 'is-serif' : ''
                     }`}
@@ -793,7 +793,7 @@ export function LetterCard({
             </div>
           ) : (
             /* Standard full-width / left-striped / outer-boxed layout */
-            <div className="relative flex-1 flex flex-col">
+            <div className={`relative ${hasFullFrame ? 'flex-1 flex flex-col' : ''}`}>
               {template.watermark === 'scales' && <ScalesWatermark />}
 
               <div
@@ -801,6 +801,7 @@ export function LetterCard({
                 contentEditable
                 suppressContentEditableWarning
                 onInput={() => setHasManualEdits(true)}
+                style={proseInlineStyle}
                 className={`letter-prose relative z-10 ${bodyPadClass} ${
                   template.fontFamily === 'serif' ? 'is-serif' : ''
                 }`}

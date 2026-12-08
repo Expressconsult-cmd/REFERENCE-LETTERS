@@ -26,7 +26,7 @@ import {
 
 const SIG_STORAGE_KEY = 'express_consult_signature_v2';
 const LEGACY_SIG_KEY = 'express_consult_signature_v1';
-const FONT_PT_KEY = 'express_consult_font_pt_v2';
+const FONT_PT_KEY = 'express_consult_font_pt_v3';
 const FIT_MODE_KEY = 'express_consult_fit_mode_v1';
 
 const DEFAULT_PLACEMENT: SignaturePlacement = {
@@ -118,11 +118,11 @@ export default function App() {
   const [fontSizePt, setFontSizePt] = useState<number>(() => {
     try {
       const saved = Number(localStorage.getItem(FONT_PT_KEY));
-      if (Number.isFinite(saved) && saved >= 10.5 && saved <= 15.5) return saved;
+      if (Number.isFinite(saved) && saved >= 11 && saved <= 16) return saved;
     } catch {
       // ignore
     }
-    return 13.5;
+    return 14;
   });
   const [fitMode, setFitMode] = useState<LetterFitMode>(() => {
     try {
@@ -427,7 +427,7 @@ export default function App() {
                     </span>
                     <button
                       type="button"
-                      onClick={() => setFontSizePt((s) => Math.max(10.5, Number((s - 0.5).toFixed(1))))}
+                      onClick={() => setFontSizePt((s) => Math.max(11, Number((s - 0.5).toFixed(1))))}
                       className="p-1.5 hover:bg-slate-200 text-slate-700 cursor-pointer"
                       title="Smaller text"
                     >
@@ -438,7 +438,7 @@ export default function App() {
                     </span>
                     <button
                       type="button"
-                      onClick={() => setFontSizePt((s) => Math.min(15.5, Number((s + 0.5).toFixed(1))))}
+                      onClick={() => setFontSizePt((s) => Math.min(16, Number((s + 0.5).toFixed(1))))}
                       className="p-1.5 hover:bg-slate-200 text-slate-700 cursor-pointer"
                       title="Larger text"
                     >

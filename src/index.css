@@ -13,9 +13,9 @@
 
 /* Editable A4 Letter Document Typography & Clean Print Output */
 .letter-sheet {
-  --letter-font-size: 13.5pt;
-  --letter-line-height: 1.45;
-  --letter-para-gap: 4.5mm;
+  --letter-font-size: 14pt;
+  --letter-line-height: 1.38;
+  --letter-para-gap: 3.4mm;
   width: 210mm;
   min-height: 297mm;
   background: #ffffff;
@@ -27,24 +27,35 @@
   overflow-x: hidden;
 }
 
-.letter-prose {
-  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+.letter-prose,
+.letter-prose.is-serif {
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif !important;
   font-size: var(--letter-font-size);
   line-height: var(--letter-line-height);
-  color: #000000;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  opacity: 1 !important;
 }
 
-.letter-prose.is-serif {
-  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
-  font-size: var(--letter-font-size);
-  line-height: var(--letter-line-height);
-  color: #000000;
+.letter-prose p,
+.letter-prose div,
+.letter-prose span,
+.letter-prose b,
+.letter-prose strong,
+.letter-prose em,
+.letter-prose u,
+.letter-ref-black {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif !important;
+  opacity: 1 !important;
 }
 
 .letter-prose p,
 .letter-prose div,
 .letter-prose span {
-  color: #000000;
+  font-size: inherit;
+  line-height: inherit;
 }
 
 .letter-para {
@@ -52,11 +63,16 @@
 }
 
 .letter-title {
-  margin-bottom: calc(var(--letter-para-gap) * 1.15);
+  margin-bottom: calc(var(--letter-para-gap) * 1.1);
 }
 
 .letter-closing {
-  margin-top: calc(var(--letter-para-gap) * 1.25);
+  margin-top: calc(var(--letter-para-gap) * 1.15);
+}
+
+.letter-sig-zone {
+  break-inside: avoid;
+  page-break-inside: avoid;
 }
 
 .letter-prose [contenteditable="true"]:focus {
@@ -112,13 +128,12 @@
     padding: 0 !important;
     page-break-after: always;
     break-after: page;
-    page-break-inside: avoid;
-    break-inside: avoid;
   }
 
-  .letter-sheet-wrapper:last-child {
-    page-break-after: auto;
-    break-after: auto;
+  .letter-sheet-wrapper:last-child,
+  .print-container.has-print-target .letter-sheet-wrapper.print-only-target {
+    page-break-after: auto !important;
+    break-after: auto !important;
   }
 
   .letter-scale-box {
@@ -129,9 +144,10 @@
   }
 
   .letter-sheet {
+    display: block !important;
     width: 100% !important;
     max-width: 210mm !important;
-    min-height: 274mm !important;
+    min-height: 0 !important;
     height: auto !important;
     transform: none !important;
     box-shadow: none !important;
@@ -139,11 +155,29 @@
     padding: 0 !important;
     overflow: visible !important;
     color: #000000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .letter-sheet.has-full-frame {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 254mm !important;
+    height: auto !important;
+  }
+
+  .letter-sig-zone {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
 
   .letter-prose,
   .letter-prose *,
   .letter-ref-black {
     color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+    opacity: 1 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 }
