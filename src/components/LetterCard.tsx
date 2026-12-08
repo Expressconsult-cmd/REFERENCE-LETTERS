@@ -10,7 +10,7 @@ import {
   Shuffle,
   X,
 } from 'lucide-react';
-import { PointerEvent, useEffect, useRef, useState } from 'react';
+import { CSSProperties, PointerEvent, useEffect, useRef, useState } from 'react';
 import { CATEGORY_META } from '../data';
 import {
   LetterTemplate,
@@ -21,6 +21,8 @@ import {
 import { buildTokenMap, interpolateTokens } from '../utils/tokenEngine';
 import { ScalesWatermark } from './ScalesWatermark';
 
+export type LetterFitMode = 'compact' | 'standard' | 'spacious';
+
 interface LetterCardProps {
   letterKey: string;
   template: LetterTemplate;
@@ -30,6 +32,8 @@ interface LetterCardProps {
   onUpdatePlacement: (patch: Partial<SignaturePlacement>) => void;
   onResetPlacement: () => void;
   zoom: number;
+  fontSizePt: number;
+  fitMode: LetterFitMode;
   isPrintFiltered?: boolean;
   onShuffle: () => void;
   onRemove: () => void;
@@ -45,6 +49,8 @@ export function LetterCard({
   onUpdatePlacement,
   onResetPlacement,
   zoom,
+  fontSizePt,
+  fitMode,
   isPrintFiltered = false,
   onShuffle,
   onRemove,
@@ -194,7 +200,7 @@ export function LetterCard({
           contentEditable
           suppressContentEditableWarning
           onInput={() => setHasManualEdits(true)}
-          className="mx-[10mm] my-1.5 border-y-2 border-red-800 py-1 px-2 flex items-center justify-between text-[9.5pt] font-medium text-slate-900"
+          className="letter-ref-black mx-[10mm] my-2 border-y-2 border-red-800 py-1 px-2 flex items-center justify-between text-[10.5pt] font-medium text-black"
         >
           <span>Our ref: {ourRefValue}</span>
           <span>Your ref: {rb.yourRefDefault || ''}</span>
@@ -209,19 +215,19 @@ export function LetterCard({
           contentEditable
           suppressContentEditableWarning
           onInput={() => setHasManualEdits(true)}
-          className="mx-[14mm] mt-1 mb-2.5 grid grid-cols-2 gap-6 text-[8.5pt] leading-[1.35] font-semibold text-green-700"
+          className="mx-[15mm] mt-1.5 mb-3 grid grid-cols-2 gap-6 text-[9.5pt] leading-[1.4] font-semibold text-green-700"
         >
           <div className="space-y-1.5">
             {rb.leftNote && <div className="whitespace-pre-line">{rb.leftNote}</div>}
             <div className="pt-1">
               Our Ref No.{' '}
-              <span className="inline-block min-w-[95px] border-b border-green-700 text-slate-900 font-normal">
+              <span className="letter-ref-black inline-block min-w-[95px] border-b border-green-700 text-black font-normal">
                 {ourRefValue}
               </span>
             </div>
             <div>
               Your Ref No.{' '}
-              <span className="inline-block min-w-[95px] border-b border-green-700 text-slate-900 font-normal">
+              <span className="letter-ref-black inline-block min-w-[95px] border-b border-green-700 text-black font-normal">
                 {rb.yourRefDefault || ''}
               </span>
             </div>
@@ -230,7 +236,7 @@ export function LetterCard({
             {rb.rightAddress && <div className="whitespace-pre-line">{rb.rightAddress}</div>}
             <div>
               Date:{' '}
-              <span className="inline-block min-w-[110px] border-b border-green-700 text-slate-900 font-normal">
+              <span className="letter-ref-black inline-block min-w-[110px] border-b border-green-700 text-black font-normal">
                 {formattedDate}
               </span>
             </div>
@@ -245,7 +251,7 @@ export function LetterCard({
           contentEditable
           suppressContentEditableWarning
           onInput={() => setHasManualEdits(true)}
-          className="mx-[14mm] mt-1 mb-2.5 flex justify-between items-start text-[10pt] leading-[1.4] text-slate-900"
+          className="letter-ref-black mx-[15mm] mt-1.5 mb-3 flex justify-between items-start text-[11pt] leading-[1.45] text-black"
         >
           <div className="space-y-2 pt-1">
             <div>Our Ref: {ourRefValue || '..............................'}</div>
@@ -265,7 +271,7 @@ export function LetterCard({
           contentEditable
           suppressContentEditableWarning
           onInput={() => setHasManualEdits(true)}
-          className="mx-[14mm] mt-1 mb-2.5 flex justify-between items-end text-[9.5pt] leading-[1.35] text-slate-900"
+          className="letter-ref-black mx-[15mm] mt-1.5 mb-3 flex justify-between items-end text-[10.5pt] leading-[1.4] text-black"
         >
           <div className="whitespace-pre-line font-semibold">{rb.leftNote}</div>
           <div className="font-semibold">Date: {formattedDate}</div>
@@ -279,16 +285,16 @@ export function LetterCard({
           contentEditable
           suppressContentEditableWarning
           onInput={() => setHasManualEdits(true)}
-          className="mx-[14mm] mt-1 mb-2.5"
+          className="letter-ref-black mx-[15mm] mt-1.5 mb-3"
         >
-          <div className="flex justify-between items-start text-[8.5pt] leading-[1.35] text-slate-800 pb-2">
+          <div className="flex justify-between items-start text-[9.5pt] leading-[1.4] text-black pb-2">
             <div className="whitespace-pre-line">{rb.leftNote}</div>
             <div className="text-left space-y-1">
               <div className="whitespace-pre-line">{rb.rightAddress}</div>
               <div className="font-semibold pt-0.5">Date: {formattedDate}</div>
             </div>
           </div>
-          <div className="border-t-[3px] border-slate-900" />
+          <div className="border-t-[3px] border-black" />
         </div>
       );
     }
@@ -298,7 +304,7 @@ export function LetterCard({
         contentEditable
         suppressContentEditableWarning
         onInput={() => setHasManualEdits(true)}
-        className="mx-[14mm] mt-1 mb-2.5 flex flex-wrap items-center justify-between gap-2 text-[9.5pt] text-slate-900"
+        className="letter-ref-black mx-[15mm] mt-1.5 mb-3 flex flex-wrap items-center justify-between gap-2 text-[10.5pt] text-black"
       >
         <span>Our Ref: {ourRefValue || '......................'}</span>
         <span>Your Ref: {rb.yourRefDefault || '......................'}</span>
@@ -309,10 +315,10 @@ export function LetterCard({
 
   const titleClasses =
     template.titleStyle === 'bold'
-      ? 'text-center font-bold uppercase tracking-[0.2px] mb-[3.5mm] whitespace-pre-line'
+      ? 'letter-title text-center font-bold uppercase tracking-[0.2px] whitespace-pre-line'
       : template.titleStyle === 'underline-left'
-        ? 'text-left font-bold underline underline-offset-2 uppercase tracking-[0.2px] mb-[3.5mm] whitespace-pre-line'
-        : 'text-center font-bold underline underline-offset-2 uppercase tracking-[0.2px] mb-[3.5mm] whitespace-pre-line';
+        ? 'letter-title text-left font-bold underline underline-offset-2 uppercase tracking-[0.2px] whitespace-pre-line'
+        : 'letter-title text-center font-bold underline underline-offset-2 uppercase tracking-[0.2px] whitespace-pre-line';
 
   const getSheetFrameDecor = () => {
     if (template.frameStyle === 'left-blue-stripe') {
@@ -361,20 +367,20 @@ export function LetterCard({
 
   const bodyPadClass =
     template.frameStyle === 'red-box'
-      ? 'px-[7mm] py-[4.5mm]'
+      ? 'px-[7.5mm] py-[5mm]'
       : template.frameStyle === 'crimson-inner-box'
-        ? 'px-[7mm] py-[4.5mm]'
+        ? 'px-[7.5mm] py-[5mm]'
         : template.frameStyle === 'gray-box-body'
-          ? 'px-[7mm] py-[4.5mm]'
+          ? 'px-[7.5mm] py-[5mm]'
           : template.frameStyle === 'teal-rounded-box'
-            ? 'px-[7mm] py-[4.5mm]'
+            ? 'px-[7.5mm] py-[5mm]'
             : template.frameStyle === 'left-blue-stripe'
-              ? 'pl-[21mm] pr-[14mm] py-[2mm]'
+              ? 'pl-[21mm] pr-[15mm] py-[3mm]'
               : template.frameStyle === 'left-tricolor-stripe'
-                ? 'pl-[25mm] pr-[14mm] py-[2mm]'
+                ? 'pl-[25mm] pr-[15mm] py-[3mm]'
                 : template.frameStyle === 'gray-box-full'
-                  ? 'px-[17mm] py-[2mm]'
-                  : 'px-[14mm] py-[2mm]';
+                  ? 'px-[17mm] py-[3mm]'
+                  : 'px-[15mm] py-[3mm]';
 
   const sigWrapClass =
     template.frameStyle === 'red-box' ||
@@ -504,6 +510,8 @@ export function LetterCard({
   );
 
   const scaleFactor = zoom / 100;
+  const lineHeight = fitMode === 'compact' ? 1.44 : fitMode === 'spacious' ? 1.72 : 1.58;
+  const paraGap = fitMode === 'compact' ? '3.1mm' : fitMode === 'spacious' ? '5.8mm' : '4.2mm';
 
   return (
     <div
@@ -650,9 +658,15 @@ export function LetterCard({
           ref={sheetRef}
           onClick={() => setSigSelected(false)}
           className="letter-sheet origin-top-left"
-          style={{
-            transform: scaleFactor === 1 ? undefined : `scale(${scaleFactor})`,
-          }}
+          style={
+            {
+              transform: scaleFactor === 1 ? undefined : `scale(${scaleFactor})`,
+              '--letter-font-size': `${fontSizePt}pt`,
+              '--letter-serif-size': `${fontSizePt + 0.5}pt`,
+              '--letter-line-height': String(lineHeight),
+              '--letter-para-gap': paraGap,
+            } as CSSProperties
+          }
         >
           {getSheetFrameDecor()}
 
@@ -682,13 +696,15 @@ export function LetterCard({
                     contentEditable
                     suppressContentEditableWarning
                     onInput={() => setHasManualEdits(true)}
-                    className={`letter-prose px-[14mm] pt-2 pb-1 ${
+                    className={`letter-prose px-[15mm] pt-2 pb-1 ${
                       template.fontFamily === 'serif' ? 'is-serif' : ''
                     }`}
                   >
-                    <div className="text-right font-medium mb-2">{formattedDate}</div>
-                    <div className="whitespace-pre-line mb-3">{effectiveAddress}</div>
-                    {template.salutation && <div className="mb-2">{template.salutation}</div>}
+                    <div className="text-right font-medium letter-para">{formattedDate}</div>
+                    <div className="whitespace-pre-line letter-para">{effectiveAddress}</div>
+                    {template.salutation && (
+                      <div className="letter-para">{template.salutation}</div>
+                    )}
                   </div>
                   <div className={`${boxContainerClass} relative`}>
                     <div
@@ -702,12 +718,14 @@ export function LetterCard({
                     >
                       <div className={titleClasses}>{resolvedTitle}</div>
                       {resolvedParagraphs.map((para, idx) => (
-                        <p key={idx} className="mb-[3mm] text-justify whitespace-pre-line">
+                        <p key={idx} className="letter-para text-justify whitespace-pre-line">
                           {para}
                         </p>
                       ))}
                       {!template.closingInSig && template.closingLine && (
-                        <div className="mt-[3.5mm] whitespace-pre-line">{template.closingLine}</div>
+                        <div className="letter-closing whitespace-pre-line">
+                          {template.closingLine}
+                        </div>
                       )}
                     </div>
                     {renderSignatureZone()}
@@ -726,23 +744,25 @@ export function LetterCard({
                     }`}
                   >
                     {template.dateMode === 'right' && (
-                      <div className="text-right font-medium mb-[2.8mm]">{formattedDate}</div>
+                      <div className="text-right font-medium letter-para">{formattedDate}</div>
                     )}
                     {template.dateMode === 'left' && (
-                      <div className="text-left font-medium mb-[2.8mm]">{formattedDate}</div>
+                      <div className="text-left font-medium letter-para">{formattedDate}</div>
                     )}
-                    <div className="whitespace-pre-line mb-[3mm]">{effectiveAddress}</div>
+                    <div className="whitespace-pre-line letter-para">{effectiveAddress}</div>
                     {template.salutation && (
-                      <div className="mb-[3mm]">{template.salutation}</div>
+                      <div className="letter-para">{template.salutation}</div>
                     )}
                     <div className={titleClasses}>{resolvedTitle}</div>
                     {resolvedParagraphs.map((para, idx) => (
-                      <p key={idx} className="mb-[3mm] text-justify whitespace-pre-line">
+                      <p key={idx} className="letter-para text-justify whitespace-pre-line">
                         {para}
                       </p>
                     ))}
                     {!template.closingInSig && template.closingLine && (
-                      <div className="mt-[3.5mm] whitespace-pre-line">{template.closingLine}</div>
+                      <div className="letter-closing whitespace-pre-line">
+                        {template.closingLine}
+                      </div>
                     )}
                   </div>
                   {renderSignatureZone()}
@@ -764,26 +784,30 @@ export function LetterCard({
                 }`}
               >
                 {template.dateMode === 'right' && (
-                  <div className="text-right font-medium mb-[2.8mm]">{formattedDate}</div>
+                  <div className="text-right font-medium letter-para">{formattedDate}</div>
                 )}
                 {template.dateMode === 'left' && (
-                  <div className="text-left font-medium mb-[2.8mm]">{formattedDate}</div>
+                  <div className="text-left font-medium letter-para">{formattedDate}</div>
                 )}
 
-                <div className="whitespace-pre-line mb-[3mm]">{effectiveAddress}</div>
+                <div className="whitespace-pre-line letter-para">{effectiveAddress}</div>
 
-                {template.salutation && <div className="mb-[3mm]">{template.salutation}</div>}
+                {template.salutation && (
+                  <div className="letter-para">{template.salutation}</div>
+                )}
 
                 <div className={titleClasses}>{resolvedTitle}</div>
 
                 {resolvedParagraphs.map((para, idx) => (
-                  <p key={idx} className="mb-[3mm] text-justify whitespace-pre-line">
+                  <p key={idx} className="letter-para text-justify whitespace-pre-line">
                     {para}
                   </p>
                 ))}
 
                 {!template.closingInSig && template.closingLine && (
-                  <div className="mt-[3.5mm] whitespace-pre-line">{template.closingLine}</div>
+                  <div className="letter-closing whitespace-pre-line">
+                    {template.closingLine}
+                  </div>
                 )}
               </div>
 

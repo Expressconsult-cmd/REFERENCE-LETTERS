@@ -13,10 +13,14 @@
 
 /* Editable A4 Letter Document Typography & Clean Print Output */
 .letter-sheet {
+  --letter-font-size: 12pt;
+  --letter-serif-size: 12.5pt;
+  --letter-line-height: 1.58;
+  --letter-para-gap: 4.2mm;
   width: 210mm;
   min-height: 297mm;
   background: #ffffff;
-  color: #111827;
+  color: #000000;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -26,15 +30,34 @@
 
 .letter-prose {
   font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
-  font-size: 10.5pt;
-  line-height: 1.46;
-  color: #111827;
+  font-size: var(--letter-font-size);
+  line-height: var(--letter-line-height);
+  color: #000000;
 }
 
 .letter-prose.is-serif {
   font-family: 'Times New Roman', Times, Georgia, serif;
-  font-size: 11pt;
-  line-height: 1.44;
+  font-size: var(--letter-serif-size);
+  line-height: var(--letter-line-height);
+  color: #000000;
+}
+
+.letter-prose p,
+.letter-prose div,
+.letter-prose span {
+  color: #000000;
+}
+
+.letter-para {
+  margin-bottom: var(--letter-para-gap);
+}
+
+.letter-title {
+  margin-bottom: calc(var(--letter-para-gap) * 1.15);
+}
+
+.letter-closing {
+  margin-top: calc(var(--letter-para-gap) * 1.25);
 }
 
 .letter-prose [contenteditable="true"]:focus {
@@ -50,7 +73,18 @@
   }
 
   html,
-  body {
+  body,
+  #root,
+  .print-root,
+  .print-workspace,
+  .print-container,
+  .print-stack {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
     margin: 0 !important;
     padding: 0 !important;
     background: #ffffff !important;
@@ -58,16 +92,13 @@
     print-color-adjust: exact !important;
   }
 
-  .no-print {
-    display: none !important;
+  .print-stack > * {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
   }
 
-  .print-container {
-    padding: 0 !important;
-    margin: 0 !important;
-    display: block !important;
-    width: 100% !important;
-    background: #ffffff !important;
+  .no-print {
+    display: none !important;
   }
 
   .print-container.has-print-target .letter-sheet-wrapper:not(.print-only-target) {
@@ -75,12 +106,15 @@
   }
 
   .letter-sheet-wrapper {
-    width: 210mm !important;
+    display: block !important;
+    width: 100% !important;
     height: auto !important;
     margin: 0 !important;
     padding: 0 !important;
     page-break-after: always;
     break-after: page;
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
 
   .letter-sheet-wrapper:last-child {
@@ -89,16 +123,28 @@
   }
 
   .letter-scale-box {
-    width: 210mm !important;
+    width: 100% !important;
+    max-width: 210mm !important;
     height: auto !important;
-    margin: 0 !important;
+    margin: 0 auto !important;
   }
 
   .letter-sheet {
-    width: 210mm !important;
-    min-height: 296mm !important;
+    width: 100% !important;
+    max-width: 210mm !important;
+    min-height: 274mm !important;
+    height: auto !important;
     transform: none !important;
     box-shadow: none !important;
-    margin: 0 !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    color: #000000 !important;
+  }
+
+  .letter-prose,
+  .letter-prose *,
+  .letter-ref-black {
+    color: #000000 !important;
   }
 }

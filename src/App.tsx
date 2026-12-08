@@ -1,14 +1,17 @@
 import {
   FileText,
   Lock,
+  Minus,
   PenTool,
+  Plus,
   Printer,
   RotateCcw,
+  Type,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { LetterCard } from './components/LetterCard';
+import { LetterCard, LetterFitMode } from './components/LetterCard';
 import { LockScreen, LockSettingsModal, isSessionUnlocked } from './components/LockModal';
 import { Sidebar } from './components/Sidebar';
 import { SignatureModal } from './components/SignatureModal';
@@ -23,6 +26,8 @@ import {
 
 const SIG_STORAGE_KEY = 'express_consult_signature_v2';
 const LEGACY_SIG_KEY = 'express_consult_signature_v1';
+const FONT_PT_KEY = 'express_consult_font_pt_v1';
+const FIT_MODE_KEY = 'express_consult_fit_mode_v1';
 
 const DEFAULT_PLACEMENT: SignaturePlacement = {
   visible: true,
@@ -110,6 +115,24 @@ export default function App() {
   const [selectedTemplates, setSelectedTemplates] = useState<LetterTemplate[]>([]);
   const [generated, setGenerated] = useState(false);
   const [zoom, setZoom] = useState<number>(85);
+  const [fontSizePt, setFontSizePt] = useState<number>(() => {
+    try {
+      const saved = Number(localStorage.getItem(FONT_PT_KEY));
+      if (Number.isFinite(saved) && saved >= 10.5 && saved <= 14.5) return saved;
+    } catch {
+      // ignore
+    }
+    return 12;
+  });
+  const [fitMode, setFitMode] = useState<LetterFitMode>(() => {
+    try {
+      const saved = localStorage.getItem(FIT_MODE_KEY);
+      if (saved === 'compact' || saved === 'standard' || saved === 'spacious') return saved;
+    } catch {
+      // ignore
+    }
+    return 'standard';
+  });
   const [resetSignal, setResetSignal] = useState(0);
   const [printSingleIdx, setPrintSingleIdx] = useState<number | null>(null);
   const [notice, setNotice] = useState<string>('');
@@ -234,8 +257,24 @@ export default function App() {
     setTimeout(() => window.print(), 60);
   };
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(FONT_PT_KEY, String(fontSizePt));
+    } catch {
+      // ignore
+    }
+  }, [fontSizePt]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(FIT_MODE_KEY, fitMode);
+    } catch {
+      // ignore
+    }
+  }, [fitMode]);
+
   return (
-    <div className="min-h-screen flex flex-col bg-slate-100 text-slate-900">
+    <div className="print-root min-h-screen flex flex-col bg-slate-100 text-slate-900">
       {!unlocked && <LockScreen onUnlock={() => setUnlocked(true)} />}
       {showLockModal && (
         <LockSettingsModal
@@ -308,7 +347,7 @@ export default function App() {
       </header>
 
       {/* Main Split Workspace */}
-      <div className="flex-1 flex flex-col lg:flex-row min-h-0">
+      <div className="print-workspace flex-1 flex flex-col lg:flex-row min-h-0">
         <Sidebar
           form={form}
           onFormChange={handleFormChange}
@@ -370,21 +409,62 @@ export default function App() {
               </div>
             </div>
           ) : (
-            <div className="space-y-8 pb-12">
+            <div className="print-stack space-y-8 pb-12">
               {/* Preview Workspace Controls Bar */}
-              <div className="no-print max-w-[794px] mx-auto flex flex-wrap items-center justify-between gap-3 px-3.5 py-2 bg-white border border-slate-200 rounded-lg">
+              <div className="no-print max-w-[794px] mx-auto flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2 bg-white border border-slate-200 rounded-lg">
                 <span className="text-[12px] text-slate-600">
-                  Click any letter text to edit inline, or drag your signature directly onto a letter.
+                  Click any letter text to edit inline, or adjust print text size &amp; A4 fit.
                 </span>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {/* Letter Text Size (Screen & Print) */}
+                  <div
+                    className="flex items-center border border-slate-200 rounded-md overflow-hidden bg-slate-50"
+                    title="Adjust printed letter text size"
+                  >
+                    <span className="pl-2 pr-1 text-[11px] font-semibold text-slate-500 flex items-center gap-1">
+                      <Type className="w-3 h-3" />
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setFontSizePt((s) => Math.max(10.5, Number((s - 0.5).toFixed(1))))}
+                      className="p-1.5 hover:bg-slate-200 text-slate-700 cursor-pointer"
+                      title="Smaller text"
+                    >
+                      <Minus className="w-3 h-3" />
+                    </button>
+                    <span className="font-mono-num px-1.5 text-[11.5px] font-semibold text-slate-800">
+                      {fontSizePt}pt
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setFontSizePt((s) => Math.min(14.5, Number((s + 0.5).toFixed(1))))}
+                      className="p-1.5 hover:bg-slate-200 text-slate-700 cursor-pointer"
+                      title="Larger text"
+                    >
+                      <Plus className="w-3 h-3" />
+                    </button>
+                  </div>
+
+                  {/* A4 Vertical Fit / Line Spacing */}
+                  <select
+                    value={fitMode}
+                    onChange={(e) => setFitMode(e.target.value as LetterFitMode)}
+                    title="Vertical spacing for A4 paper fit"
+                    className="px-2 py-1 text-[11.5px] font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md cursor-pointer focus:outline-none"
+                  >
+                    <option value="compact">Fit: Compact</option>
+                    <option value="standard">Fit: Standard</option>
+                    <option value="spacious">Fit: Full Page</option>
+                  </select>
+
                   <button
                     type="button"
                     onClick={() => setResetSignal((s) => s + 1)}
                     className="inline-flex items-center gap-1 px-2.5 py-1 text-[11.5px] font-semibold text-slate-700 hover:bg-slate-100 border border-slate-200 rounded-md cursor-pointer whitespace-nowrap"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    Reset All Edits
+                    Reset Edits
                   </button>
 
                   <div className="flex items-center border border-slate-200 rounded-md overflow-hidden bg-slate-50">
@@ -392,7 +472,7 @@ export default function App() {
                       type="button"
                       onClick={() => setZoom((z) => Math.max(60, z - 10))}
                       className="p-1.5 hover:bg-slate-200 text-slate-700 cursor-pointer"
-                      title="Zoom out"
+                      title="Preview zoom out"
                     >
                       <ZoomOut className="w-3.5 h-3.5" />
                     </button>
@@ -403,7 +483,7 @@ export default function App() {
                       type="button"
                       onClick={() => setZoom((z) => Math.min(110, z + 10))}
                       className="p-1.5 hover:bg-slate-200 text-slate-700 cursor-pointer"
-                      title="Zoom in"
+                      title="Preview zoom in"
                     >
                       <ZoomIn className="w-3.5 h-3.5" />
                     </button>
@@ -428,6 +508,8 @@ export default function App() {
                       onUpdatePlacement={(patch) => handleUpdatePlacement(letterKey, patch)}
                       onResetPlacement={() => handleResetPlacement(letterKey)}
                       zoom={zoom}
+                      fontSizePt={fontSizePt}
+                      fitMode={fitMode}
                       isPrintFiltered={printSingleIdx === idx}
                       onShuffle={() => handleShuffleAtIndex(idx)}
                       onRemove={() => handleRemoveAtIndex(idx)}
